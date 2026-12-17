@@ -105,23 +105,6 @@ function LoginForm() {
             </button>
           </form>
 
-          {/* Quick-fill */}
-          <div className="mt-5 p-3 bg-blue-50 rounded-lg border border-blue-100">
-            <p className="text-xs font-medium text-blue-700 mb-2">Quick fill for testing:</p>
-            <div className="flex gap-2">
-              <button type="button"
-                onClick={() => { setEmail('admin@example.com'); setPassword('admin123') }}
-                className="flex-1 text-xs bg-purple-100 hover:bg-purple-200 text-purple-700 font-medium py-1.5 rounded-lg transition-colors">
-                Admin
-              </button>
-              <button type="button"
-                onClick={() => { setEmail('user@example.com'); setPassword('user123') }}
-                className="flex-1 text-xs bg-blue-100 hover:bg-blue-200 text-blue-700 font-medium py-1.5 rounded-lg transition-colors">
-                User
-              </button>
-            </div>
-          </div>
-
           <p className="text-center text-sm text-gray-500 mt-5">
             Don't have an account?{' '}
             <Link href="/register" className="text-brand-600 font-medium hover:text-brand-700">Register</Link>

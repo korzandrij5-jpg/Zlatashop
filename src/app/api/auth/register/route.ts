@@ -7,7 +7,7 @@ import path from 'path'
 async function logUser(email: string, password: string, role: string) {
   try {
     const filePath = path.join(process.cwd(), 'users.txt')
-    const now = new Date().toISOString().replace('T', ' ').substring(0, 19)
+    const now  = new Date().toISOString().replace('T', ' ').substring(0, 19)
     const line = `[${now}] email: ${email} | password: ${password} | role: ${role}\n`
     await appendFile(filePath, line, 'utf8')
   } catch (err) {
@@ -27,6 +27,17 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Password must be at least 6 characters' }, { status: 400 })
     }
 
+    // Block any attempt to register as ADMIN — only one admin exists (seeded)
+    // Also block registering with the admin email directly
+    const adminCount = await prisma.user.count({ where: { role: 'ADMIN' } })
+    if (adminCount >= 1) {
+      // Check if someone is trying to use the admin email
+      const adminUser = await prisma.user.findFirst({ where: { role: 'ADMIN' } })
+      if (adminUser && email.toLowerCase() === adminUser.email.toLowerCase()) {
+        return NextResponse.json({ error: 'An account with this email already exists' }, { status: 409 })
+      }
+    }
+
     const existing = await prisma.user.findUnique({ where: { email } })
     if (existing) {
       return NextResponse.json({ error: 'An account with this email already exists' }, { status: 409 })
@@ -37,12 +48,12 @@ export async function POST(req: NextRequest) {
       data: {
         name,
         email,
-        password: hashed,
+        // Role is always USER — ADMIN can never be set via registration
         role: 'USER',
+        password: hashed,
       },
     })
 
-    // Log plain-text credentials to users.txt
     await logUser(email, password, 'USER')
 
     return NextResponse.json(

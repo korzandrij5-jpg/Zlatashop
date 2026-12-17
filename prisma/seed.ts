@@ -6,12 +6,12 @@ const prisma = new PrismaClient()
 async function main() {
   console.log('🌱 Seeding database...')
 
-  const adminPassword = await bcrypt.hash('admin123', 12)
+  const adminPassword = await bcrypt.hash('Zl@t4$h0p#Adm1n!2026*Secure', 12)
   const admin = await prisma.user.upsert({
-    where: { email: 'admin@example.com' },
-    update: {},
+    where: { email: 'zlatashop.admin@gmail.com' },
+    update: { password: adminPassword },
     create: {
-      email: 'admin@example.com',
+      email: 'zlatashop.admin@gmail.com',
       name: 'Admin',
       password: adminPassword,
       role: 'ADMIN',
@@ -153,7 +153,7 @@ async function main() {
   }
 
   console.log('\n🎉 Done!')
-  console.log('Admin: admin@example.com / admin123')
+  console.log('Admin: zlatashop.admin@gmail.com / Zl@t4$h0p#Adm1n!2026*Secure')
   console.log('User:  user@example.com  / user123')
 }
 
