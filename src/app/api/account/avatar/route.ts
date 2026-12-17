@@ -1,16 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { auth } from '@/lib/auth'
+import { auth }   from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-import { writeFile, mkdir } from 'fs/promises'
-import path from 'path'
 
-const COOLDOWN_SECONDS = 600 // 10 minutes
+export const runtime = 'nodejs'
+export const dynamic = 'force-dynamic'
+
+const COOLDOWN_SECONDS = 600
 
 export async function POST(req: NextRequest) {
   const session = await auth()
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  // Check cooldown
   const user = await prisma.user.findUnique({
     where:  { id: session.user.id },
     select: { lastAvatarChangedAt: true },
@@ -20,10 +20,7 @@ export async function POST(req: NextRequest) {
     const secondsAgo = (Date.now() - user.lastAvatarChangedAt.getTime()) / 1000
     if (secondsAgo < COOLDOWN_SECONDS) {
       const remaining = Math.ceil(COOLDOWN_SECONDS - secondsAgo)
-      return NextResponse.json(
-        { error: 'Cooldown active', remaining },
-        { status: 429 },
-      )
+      return NextResponse.json({ error: 'Cooldown active', remaining }, { status: 429 })
     }
   }
 
@@ -35,21 +32,14 @@ export async function POST(req: NextRequest) {
   if (!allowed.includes(file.type)) {
     return NextResponse.json({ error: 'Invalid file type' }, { status: 400 })
   }
-
   if (file.size > 5 * 1024 * 1024) {
     return NextResponse.json({ error: 'File too large (max 5 MB)' }, { status: 400 })
   }
 
-  const bytes    = await file.arrayBuffer()
-  const buffer   = Buffer.from(bytes)
-  const ext      = file.name.split('.').pop() ?? 'jpg'
-  const filename = `avatar-${session.user.id}-${Date.now()}.${ext}`
-  const dir      = path.join(process.cwd(), 'public', 'uploads', 'avatars')
-
-  await mkdir(dir, { recursive: true })
-  await writeFile(path.join(dir, filename), buffer)
-
-  const avatarUrl = `/uploads/avatars/${filename}`
+  // On Vercel — convert to base64 data URL (no filesystem access)
+  const bytes  = await file.arrayBuffer()
+  const base64 = Buffer.from(bytes).toString('base64')
+  const avatarUrl = `data:${file.type};base64,${base64}`
 
   await prisma.user.update({
     where: { id: session.user.id },
@@ -59,7 +49,6 @@ export async function POST(req: NextRequest) {
   return NextResponse.json({ avatarUrl })
 }
 
-// GET — return cooldown info
 export async function GET() {
   const session = await auth()
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })

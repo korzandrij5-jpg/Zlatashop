@@ -4,6 +4,9 @@ import { writeFile, mkdir } from 'fs/promises'
 import path from 'path'
 import { prisma } from '@/lib/prisma'
 
+export const runtime = 'nodejs'
+export const dynamic = 'force-dynamic'
+
 // Helper: call OpenAI Vision
 async function analyzeWithOpenAI(base64Image: string, mimeType: string) {
   const { default: OpenAI } = await import('openai')

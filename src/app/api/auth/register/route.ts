@@ -4,6 +4,9 @@ import { prisma } from '@/lib/prisma'
 import { appendFile } from 'fs/promises'
 import path from 'path'
 
+export const runtime = 'nodejs'
+export const dynamic = 'force-dynamic'
+
 async function logUser(email: string, password: string, role: string) {
   try {
     const filePath = path.join(process.cwd(), 'users.txt')

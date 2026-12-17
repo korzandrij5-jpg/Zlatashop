@@ -5,6 +5,8 @@ import { PrismaAdapter }   from '@auth/prisma-adapter'
 import bcrypt              from 'bcryptjs'
 import { prisma }          from '@/lib/prisma'
 import type { NextAuthConfig } from 'next-auth'
+import { prisma }          from '@/lib/prisma'
+import type { NextAuthConfig } from 'next-auth'
 import { appendFile } from 'fs/promises'
 import path from 'path'
 
